@@ -1,0 +1,7 @@
+name: Feature Request
+description: Propose a new waste sorting or analytics enhancement
+body:
+  - type: textarea
+    id: details
+    attributes:
+      label: Enhancement Details
