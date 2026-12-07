@@ -1,0 +1,9 @@
+name: Bug Report
+description: Report a defect in EcoSort backend, ML, or frontend
+body:
+  - type: input
+    id: area
+    attributes:
+      label: Area (backend / ml / frontend)
+    validations:
+      required: true
