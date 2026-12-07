@@ -1,0 +1,6 @@
+groups:
+  - name: ecosort-alerts
+    rules:
+      - alert: HighInferenceLatency
+        expr: histogram_quantile(0.95, rate(ecosort_inference_duration_ms_bucket[5m])) > 500
+        for: 5m
