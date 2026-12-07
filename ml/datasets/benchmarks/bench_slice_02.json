@@ -1,0 +1,7 @@
+{
+  "benchmark_id": "ecosort-bench-02",
+  "target_class": "Metal",
+  "sample_count": 60,
+  "expected_min_f1": 0.88,
+  "synthetic_metadata": true
+}
