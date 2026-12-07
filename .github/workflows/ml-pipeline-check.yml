@@ -1,0 +1,8 @@
+name: ML Pipeline Check
+on: [pull_request]
+jobs:
+  ml-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python -m py_compile ml/preprocessing/image_utils.py ml/preprocessing/quality_checks.py
