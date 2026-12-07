@@ -1,0 +1,7 @@
+{
+  "benchmark_id": "ecosort-bench-16",
+  "target_class": "Glass",
+  "sample_count": 130,
+  "expected_min_f1": 0.88,
+  "synthetic_metadata": true
+}
