@@ -1,0 +1,17 @@
+{
+  "version": "mobilenetv2-v1.0",
+  "architecture": "MobileNetV2 (ImageNet transfer learning + fine-tuning)",
+  "input_size": [
+    224,
+    224
+  ],
+  "classes": [
+    "Glass",
+    "Metal",
+    "Organic Waste",
+    "Paper",
+    "Plastic"
+  ],
+  "trained_at": "2026-12-09T04:47:44.542657+00:00",
+  "best_val_accuracy": 0.8402062058448792
+}
