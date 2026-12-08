@@ -1,0 +1,60 @@
+{
+  "sources": {
+    "trashnet": {
+      "raw_class_counts": {
+        "cardboard": 403,
+        "glass": 501,
+        "metal": 410,
+        "paper": 594,
+        "plastic": 482,
+        "trash": 137
+      },
+      "notes": "TrashNet contains 6 classes (glass, paper, cardboard, plastic, metal, trash) and has 0 Organic Waste samples. 'paper' and 'cardboard' were merged into 'Paper'; 'trash' was excluded because it is mixed non-organic waste."
+    },
+    "alphatrash": {
+      "organic_raw_counts": {
+        "organic": 819
+      },
+      "notes": "Used to supply genuine public Organic Waste photographs."
+    }
+  },
+  "target_classes": [
+    "Glass",
+    "Metal",
+    "Organic Waste",
+    "Paper",
+    "Plastic"
+  ],
+  "max_samples_per_class": 600,
+  "corrupt_or_skipped_images": 0,
+  "balanced_total_per_class": {
+    "Glass": 501,
+    "Metal": 410,
+    "Organic Waste": 600,
+    "Paper": 600,
+    "Plastic": 482
+  },
+  "split_counts": {
+    "train": {
+      "Glass": 350,
+      "Metal": 287,
+      "Organic Waste": 420,
+      "Paper": 420,
+      "Plastic": 337
+    },
+    "val": {
+      "Glass": 75,
+      "Metal": 61,
+      "Organic Waste": 90,
+      "Paper": 90,
+      "Plastic": 72
+    },
+    "test": {
+      "Glass": 76,
+      "Metal": 62,
+      "Organic Waste": 90,
+      "Paper": 90,
+      "Plastic": 73
+    }
+  }
+}
