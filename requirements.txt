@@ -1,0 +1,26 @@
+# Web Framework & REST API
+Django>=5.1,<6.2
+djangorestframework>=3.15.2
+djangorestframework-simplejwt>=5.3.1
+django-cors-headers>=4.4.0
+django-filter>=24.3
+drf-spectacular>=0.27.2
+psycopg2-binary>=2.9.9
+python-dotenv>=1.0.1
+whitenoise>=6.7.0
+gunicorn>=22.0.0
+
+# Image Processing & Machine Learning
+Pillow>=10.4.0
+tensorflow>=2.16.1
+opencv-python-headless>=4.9.0.80
+numpy>=1.26.4
+pandas>=2.2.0
+scikit-learn>=1.5.0
+matplotlib>=3.8.4
+
+# Testing & Quality
+pytest>=8.2.0
+pytest-django>=4.8.0
+pytest-cov>=5.0.0
+requests>=2.32.0
