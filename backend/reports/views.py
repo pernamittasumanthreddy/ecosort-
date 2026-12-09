@@ -1,8 +1,9 @@
-"""CSV export endpoints for user and administrator classification reports."""
+"""CSV and JSON export endpoints for user and administrator classification reports."""
 
 from __future__ import annotations
 
 import csv
+import json
 from datetime import timedelta
 
 from django.http import HttpResponse
@@ -44,6 +45,7 @@ def _build_csv_response(qs, filename: str, include_user: bool = False) -> HttpRe
         "Confidence (%)",
         "Processing Time (ms)",
         "Capture Source",
+        "Feedback Status",
         "Model Version",
         "Image Path",
         "Created At (UTC)",
@@ -60,6 +62,7 @@ def _build_csv_response(qs, filename: str, include_user: bool = False) -> HttpRe
             round(rec.confidence_score * 100.0, 2),
             rec.processing_time_ms,
             rec.capture_source,
+            rec.feedback_status,
             rec.model_version_name,
             rec.image.name if rec.image else "",
             rec.created_at.strftime("%Y-%m-%d %H:%M:%S"),
@@ -83,6 +86,46 @@ class UserReportCSVView(APIView):
         ).order_by("-created_at")
         qs = _filter_records(qs, request)
         return _build_csv_response(qs, "ecosort-classification-report.csv", include_user=False)
+
+
+class UserReportJSONView(APIView):
+    """Export authenticated user's classification records as structured JSON."""
+
+    permission_classes = (permissions.IsAuthenticated,)
+
+    def get(self, request):
+        qs = ClassificationRecord.objects.filter(user=request.user).select_related(
+            "predicted_category"
+        ).order_by("-created_at")
+        qs = _filter_records(qs, request)
+        items = [
+            {
+                "id": rec.pk,
+                "predicted_category": rec.predicted_label,
+                "confidence_percentage": round(rec.confidence_score * 100.0, 2),
+                "top_predictions": rec.top_predictions,
+                "processing_time_ms": rec.processing_time_ms,
+                "capture_source": rec.capture_source,
+                "feedback_status": rec.feedback_status,
+                "user_corrected_label": rec.user_corrected_label,
+                "notes": rec.notes,
+                "model_version": rec.model_version_name,
+                "created_at": rec.created_at.isoformat(),
+            }
+            for rec in qs.iterator(chunk_size=500)
+        ]
+        payload = {
+            "exported_at": timezone.now().isoformat(),
+            "username": request.user.username,
+            "total_records": len(items),
+            "records": items,
+        }
+        response = HttpResponse(
+            json.dumps(payload, indent=2),
+            content_type="application/json; charset=utf-8",
+        )
+        response["Content-Disposition"] = 'attachment; filename="ecosort-classification-report.json"'
+        return response
 
 
 class AdminReportCSVView(APIView):
