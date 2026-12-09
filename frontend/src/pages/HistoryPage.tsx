@@ -1,7 +1,8 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ChevronLeft, ChevronRight, Eye, Search, Trash2, X } from "lucide-react";
+import { CheckCircle2, ChevronLeft, ChevronRight, Eye, Flag, Search, Trash2, X } from "lucide-react";
 import { HistorySkeleton } from "../components/SkeletonLoader";
+import { useToast } from "../context/ToastContext";
 import { MainLayout } from "../layouts/MainLayout";
 import { historyApi } from "../services/api";
 import type { ClassificationRecord } from "../types";
@@ -9,6 +10,7 @@ import type { ClassificationRecord } from "../types";
 const CATEGORIES = ["all", "plastic", "metal", "paper", "glass", "organic-waste"];
 
 export const HistoryPage: React.FC = () => {
+  const { showToast } = useToast();
   const [records, setRecords] = useState<ClassificationRecord[]>([]);
   const [count, setCount] = useState(0);
   const [page, setPage] = useState(1);
@@ -51,10 +53,30 @@ export const HistoryPage: React.FC = () => {
     try {
       await historyApi.remove(id);
       if (selectedRecord?.id === id) setSelectedRecord(null);
+      showToast("Classification record deleted.", "info");
       await fetchHistory();
     } finally {
       setDeletingId(null);
     }
+  };
+
+  const handleFeedback = async (
+    id: number,
+    feedback_status: "accurate" | "incorrect",
+    user_corrected_label = ""
+  ) => {
+    const res = await historyApi.submitFeedback(id, {
+      feedback_status,
+      user_corrected_label,
+    });
+    setSelectedRecord(res.data);
+    showToast(
+      feedback_status === "accurate"
+        ? "Marked prediction as accurate."
+        : "Flagged prediction for review.",
+      "success"
+    );
+    await fetchHistory();
   };
 
   return (
@@ -289,6 +311,33 @@ export const HistoryPage: React.FC = () => {
                   </ul>
                 </div>
               )}
+
+              <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-borderwarm pt-4">
+                <span className="text-xs text-muted">
+                  Prediction review:{" "}
+                  <strong className="text-deep capitalize">
+                    {selectedRecord.feedback_status || "unreviewed"}
+                  </strong>
+                </span>
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => handleFeedback(selectedRecord.id, "accurate")}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-forest/30 bg-forest/10 px-3 py-1.5 text-xs font-semibold text-forest hover:bg-forest hover:text-white"
+                  >
+                    <CheckCircle2 className="h-3.5 w-3.5" />
+                    Confirm Accurate
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleFeedback(selectedRecord.id, "incorrect")}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-900 hover:bg-amber-100"
+                  >
+                    <Flag className="h-3.5 w-3.5" />
+                    Flag Misclassification
+                  </button>
+                </div>
+              </div>
             </motion.div>
           </motion.div>
         )}
