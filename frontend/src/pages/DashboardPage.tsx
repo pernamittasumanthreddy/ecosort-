@@ -13,10 +13,11 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { Camera, Download, Plus, TrendingUp } from "lucide-react";
+import { Camera, Download, FileJson, Plus, TrendingUp } from "lucide-react";
 import { Link } from "react-router-dom";
 import { DashboardSkeleton } from "../components/SkeletonLoader";
 import { useAuth } from "../context/AuthContext";
+import { useToast } from "../context/ToastContext";
 import { MainLayout } from "../layouts/MainLayout";
 import { analyticsApi, reportsApi } from "../services/api";
 import type { DashboardAnalytics } from "../types";
@@ -30,6 +31,7 @@ const DATE_FILTERS = [
 
 export const DashboardPage: React.FC = () => {
   const { user } = useAuth();
+  const { showToast } = useToast();
   const [dateRange, setDateRange] = useState("all");
   const [trendMode, setTrendMode] = useState<"daily" | "weekly" | "monthly">("daily");
   const [data, setData] = useState<DashboardAnalytics | null>(null);
@@ -56,6 +58,24 @@ export const DashboardPage: React.FC = () => {
       a.download = `ecosort-report-${dateRange}.csv`;
       a.click();
       URL.revokeObjectURL(url);
+      showToast("Exported classification report as CSV.", "success");
+    } finally {
+      setExporting(false);
+    }
+  };
+
+  const handleExportJson = async () => {
+    setExporting(true);
+    try {
+      const res = await reportsApi.downloadUserJson({ date_range: dateRange });
+      const blob = new Blob([res.data], { type: "application/json;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `ecosort-report-${dateRange}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Exported classification report as JSON.", "success");
     } finally {
       setExporting(false);
     }
@@ -110,6 +130,16 @@ export const DashboardPage: React.FC = () => {
             >
               <Download className="h-3.5 w-3.5 text-forest" />
               {exporting ? "Exporting..." : "Export CSV"}
+            </button>
+
+            <button
+              type="button"
+              onClick={handleExportJson}
+              disabled={exporting}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-borderwarm bg-white px-3.5 py-2 text-xs font-semibold text-deep hover:border-forest/40 disabled:opacity-60"
+            >
+              <FileJson className="h-3.5 w-3.5 text-forest" />
+              JSON
             </button>
 
             <Link
