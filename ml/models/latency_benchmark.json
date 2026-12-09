@@ -1,0 +1,10 @@
+{
+  "benchmarked_at": "2026-12-09T06:26:13.738169+00:00",
+  "model_version": "mobilenetv2-v1.0",
+  "samples_measured": 25,
+  "min_ms": 3234.71,
+  "p50_ms": 8696.67,
+  "p95_ms": 10516.35,
+  "mean_ms": 8677.45,
+  "throughput_items_per_sec": 0.12
+}
