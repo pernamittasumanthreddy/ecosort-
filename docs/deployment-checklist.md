@@ -13,8 +13,9 @@
 4. **Static & Media Files**:
    - Run `python manage.py collectstatic --noinput` (served via WhiteNoise or reverse proxy).
    - Mount persistent storage for `backend/media/`.
-5. **Frontend Build**:
-   - Run `npm run build` in `frontend/` and serve `frontend/dist/` behind Nginx or a static CDN with `/api` and `/media` proxied to Django/Gunicorn.
+5. **Frontend Build & Reverse Proxy**:
+   - Build and run the multi-stage Nginx container (`frontend/Dockerfile` + `frontend/nginx.conf`), or launch the full production stack with `docker compose -f docker-compose.prod.yml up --build -d`.
+   - Ensure `/api/` and `/media/` proxy cleanly to Gunicorn with `client_max_body_size 12m`.
 6. **Health & CI Checks**:
    - Confirm `GET /api/v1/health/` returns `200 OK`.
    - Confirm GitHub Actions CI (`.github/workflows/ci.yml`) passes on `main`.
