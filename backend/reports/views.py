@@ -12,6 +12,7 @@ from rest_framework import permissions
 from rest_framework.views import APIView
 
 from classification.models import ClassificationRecord
+from common.models import AdminActivityLog, ClassificationErrorLog
 from common.permissions import IsAdminRole
 from common.utils import log_admin_action
 
@@ -146,3 +147,76 @@ class AdminReportCSVView(APIView):
             details={"date_range": request.query_params.get("date_range", "all")},
         )
         return _build_csv_response(qs, "ecosort-admin-classifications.csv", include_user=True)
+
+
+class AdminErrorLogCSVView(APIView):
+    """Export classification error logs as CSV for authorized administrators."""
+
+    permission_classes = (IsAdminRole,)
+
+    def get(self, request):
+        response = HttpResponse(content_type="text/csv; charset=utf-8")
+        response["Content-Disposition"] = 'attachment; filename="ecosort-error-logs.csv"'
+
+        writer = csv.writer(response)
+        writer.writerow(
+            ["Log ID", "Username", "Error Code", "Error Message", "File Name", "File Size (Bytes)", "Created At (UTC)"]
+        )
+        qs = ClassificationErrorLog.objects.select_related("user").order_by("-created_at")
+        for err in qs.iterator(chunk_size=500):
+            writer.writerow(
+                [
+                    err.pk,
+                    err.user.username if err.user else "Guest",
+                    err.error_code,
+                    err.error_message,
+                    err.file_name,
+                    err.file_size if err.file_size is not None else "",
+                    err.created_at.strftime("%Y-%m-%d %H:%M:%S"),
+                ]
+            )
+
+        log_admin_action(
+            request,
+            action="export_error_logs_csv",
+            target_type="ClassificationErrorLog",
+            target_id="all",
+        )
+        return response
+
+
+class AdminAuditLogCSVView(APIView):
+    """Export administrative activity audit trail as CSV."""
+
+    permission_classes = (IsAdminRole,)
+
+    def get(self, request):
+        response = HttpResponse(content_type="text/csv; charset=utf-8")
+        response["Content-Disposition"] = 'attachment; filename="ecosort-admin-audit-logs.csv"'
+
+        writer = csv.writer(response)
+        writer.writerow(
+            ["Audit ID", "Admin User", "Action", "Target Type", "Target ID", "Details", "IP Address", "Created At (UTC)"]
+        )
+        qs = AdminActivityLog.objects.select_related("admin_user").order_by("-created_at")
+        for log in qs.iterator(chunk_size=500):
+            writer.writerow(
+                [
+                    log.pk,
+                    log.admin_user.username if log.admin_user else "system",
+                    log.action,
+                    log.target_type,
+                    log.target_id,
+                    json.dumps(log.details),
+                    log.ip_address or "",
+                    log.created_at.strftime("%Y-%m-%d %H:%M:%S"),
+                ]
+            )
+
+        log_admin_action(
+            request,
+            action="export_audit_logs_csv",
+            target_type="AdminActivityLog",
+            target_id="all",
+        )
+        return response

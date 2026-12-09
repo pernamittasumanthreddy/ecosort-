@@ -118,6 +118,28 @@ export const AdminPage: React.FC = () => {
     URL.revokeObjectURL(url);
   };
 
+  const handleExportErrorLogsCsv = async () => {
+    const res = await reportsApi.downloadAdminErrorsCsv();
+    const blob = new Blob([res.data], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "ecosort-error-logs.csv";
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleExportAuditLogsCsv = async () => {
+    const res = await reportsApi.downloadAdminAuditCsv();
+    const blob = new Blob([res.data], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "ecosort-admin-audit-logs.csv";
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
   const openRecEditor = (rec: DisposalRecommendation) => {
     setEditingRec(rec);
     setRecSummary(rec.summary);
@@ -475,9 +497,19 @@ export const AdminPage: React.FC = () => {
           ) : (
             <div className="grid gap-6 lg:grid-cols-2">
               <div className="rounded-2xl border border-borderwarm bg-white p-6">
-                <h2 className="font-display text-base font-bold text-deep">
-                  Classification Error Logs
-                </h2>
+                <div className="flex items-center justify-between gap-2">
+                  <h2 className="font-display text-base font-bold text-deep">
+                    Classification Error Logs
+                  </h2>
+                  <button
+                    type="button"
+                    onClick={handleExportErrorLogsCsv}
+                    className="inline-flex items-center gap-1 rounded-lg border border-borderwarm px-2.5 py-1 text-xs font-semibold text-forest hover:bg-cream"
+                  >
+                    <Download className="h-3.5 w-3.5" />
+                    CSV
+                  </button>
+                </div>
                 <div className="mt-4 space-y-3">
                   {analytics?.recent_errors.length ? (
                     analytics.recent_errors.map((err) => (
@@ -499,9 +531,19 @@ export const AdminPage: React.FC = () => {
               </div>
 
               <div className="rounded-2xl border border-borderwarm bg-white p-6">
-                <h2 className="font-display text-base font-bold text-deep">
-                  Admin Activity Trail
-                </h2>
+                <div className="flex items-center justify-between gap-2">
+                  <h2 className="font-display text-base font-bold text-deep">
+                    Admin Activity Trail
+                  </h2>
+                  <button
+                    type="button"
+                    onClick={handleExportAuditLogsCsv}
+                    className="inline-flex items-center gap-1 rounded-lg border border-borderwarm px-2.5 py-1 text-xs font-semibold text-forest hover:bg-cream"
+                  >
+                    <Download className="h-3.5 w-3.5" />
+                    CSV
+                  </button>
+                </div>
                 <div className="mt-4 space-y-3">
                   {analytics?.recent_admin_logs.length ? (
                     analytics.recent_admin_logs.map((log) => (
