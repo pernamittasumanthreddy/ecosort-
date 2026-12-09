@@ -18,6 +18,7 @@ import {
 import { Link } from "react-router-dom";
 import { fadeUp, staggerContainer } from "../animations/variants";
 import { AnimatedCounter } from "../components/AnimatedCounter";
+import { useDialogA11y } from "../hooks/useDialogA11y";
 import { MainLayout } from "../layouts/MainLayout";
 import { analyticsApi, categoriesApi } from "../services/api";
 import type { DisposalRecommendation, PublicImpactData, WasteCategory } from "../types";
@@ -123,6 +124,9 @@ export const LandingPage: React.FC = () => {
   const [activeCategoryRec, setActiveCategoryRec] = useState<DisposalRecommendation | null>(null);
   const [impact, setImpact] = useState<PublicImpactData | null>(null);
   const heroRef = useRef<HTMLElement | null>(null);
+  const categoryDialogRef = useDialogA11y(Boolean(activeCategoryRec), () =>
+    setActiveCategoryRec(null)
+  );
 
   const { scrollYProgress: heroScroll } = useScroll({
     target: heroRef,
@@ -896,18 +900,23 @@ export const LandingPage: React.FC = () => {
             className="fixed inset-0 z-50 flex items-center justify-center bg-deep/60 p-4 backdrop-blur-sm"
           >
             <motion.div
+              ref={categoryDialogRef}
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="category-modal-title"
+              tabIndex={-1}
               initial={{ scale: 0.96, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.96, opacity: 0 }}
               onClick={(e) => e.stopPropagation()}
-              className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-borderwarm bg-white p-6 sm:p-7"
+              className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-borderwarm bg-white p-6 outline-none sm:p-7"
             >
               <div className="flex items-start justify-between gap-4 border-b border-borderwarm pb-4">
                 <div>
                   <span className="text-xs font-semibold uppercase tracking-wider text-forest">
                     Disposal &amp; Handling Guide
                   </span>
-                  <h3 className="mt-1 font-display text-2xl font-bold text-deep">
+                  <h3 id="category-modal-title" className="mt-1 font-display text-2xl font-bold text-deep">
                     {activeCategoryRec.category_name}
                   </h3>
                 </div>

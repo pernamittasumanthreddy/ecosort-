@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { CheckCircle2, ChevronLeft, ChevronRight, Eye, Flag, Search, Trash2, X } from "lucide-react";
 import { HistorySkeleton } from "../components/SkeletonLoader";
 import { useToast } from "../context/ToastContext";
+import { useDialogA11y } from "../hooks/useDialogA11y";
 import { MainLayout } from "../layouts/MainLayout";
 import { historyApi } from "../services/api";
 import type { ClassificationRecord } from "../types";
@@ -23,6 +24,7 @@ export const HistoryPage: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [selectedRecord, setSelectedRecord] = useState<ClassificationRecord | null>(null);
   const [deletingId, setDeletingId] = useState<number | null>(null);
+  const detailDialogRef = useDialogA11y(Boolean(selectedRecord), () => setSelectedRecord(null));
 
   const fetchHistory = useCallback(async () => {
     setLoading(true);
@@ -245,18 +247,23 @@ export const HistoryPage: React.FC = () => {
             onClick={() => setSelectedRecord(null)}
           >
             <motion.div
+              ref={detailDialogRef}
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="history-modal-title"
+              tabIndex={-1}
               initial={{ scale: 0.96, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.96, opacity: 0 }}
               onClick={(e) => e.stopPropagation()}
-              className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-borderwarm bg-white p-6"
+              className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-borderwarm bg-white p-6 outline-none"
             >
               <div className="flex items-start justify-between">
                 <div>
                   <span className="text-xs font-semibold uppercase tracking-wide text-forest">
                     Classification Record #{selectedRecord.id}
                   </span>
-                  <h2 className="mt-1 font-display text-2xl font-bold text-deep">
+                  <h2 id="history-modal-title" className="mt-1 font-display text-2xl font-bold text-deep">
                     {selectedRecord.predicted_label} ({selectedRecord.confidence_percentage.toFixed(1)}%)
                   </h2>
                 </div>
