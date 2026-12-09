@@ -1,11 +1,14 @@
 import React, { useEffect, useState } from "react";
-import { CheckCircle2, KeyRound, Save } from "lucide-react";
+import { Archive, CheckCircle2, KeyRound, Save } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
+import { useToast } from "../context/ToastContext";
 import { MainLayout } from "../layouts/MainLayout";
-import { authApi, extractApiError } from "../services/api";
+import { authApi, extractApiError, reportsApi } from "../services/api";
 
 export const ProfilePage: React.FC = () => {
   const { user, refreshProfile } = useAuth();
+  const { showToast } = useToast();
+  const [downloadingArchive, setDownloadingArchive] = useState(false);
   const [form, setForm] = useState({
     first_name: "",
     last_name: "",
@@ -238,6 +241,44 @@ export const ProfilePage: React.FC = () => {
               {savingPw ? "Updating..." : "Update Password"}
             </button>
           </form>
+        </div>
+
+        <div className="mt-8 rounded-2xl border border-borderwarm bg-white p-6">
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+            <div>
+              <h2 className="font-display text-base font-bold text-deep">
+                Personal Data Portability Archive
+              </h2>
+              <p className="mt-1 text-xs text-muted">
+                Download a ZIP bundle containing your profile details, classification history JSON,
+                and spreadsheet CSV.
+              </p>
+            </div>
+            <button
+              type="button"
+              disabled={downloadingArchive}
+              onClick={async () => {
+                setDownloadingArchive(true);
+                try {
+                  const res = await reportsApi.downloadUserArchive();
+                  const blob = new Blob([res.data], { type: "application/zip" });
+                  const url = URL.createObjectURL(blob);
+                  const a = document.createElement("a");
+                  a.href = url;
+                  a.download = `ecosort-data-${user?.username || "archive"}.zip`;
+                  a.click();
+                  URL.revokeObjectURL(url);
+                  showToast("Downloaded personal data archive (.zip).", "success");
+                } finally {
+                  setDownloadingArchive(false);
+                }
+              }}
+              className="inline-flex items-center gap-2 self-start rounded-xl bg-deep px-4 py-2.5 text-xs font-semibold text-white hover:bg-forest disabled:opacity-60"
+            >
+              <Archive className="h-4 w-4" />
+              {downloadingArchive ? "Preparing Archive..." : "Download Data Archive (.zip)"}
+            </button>
+          </div>
         </div>
       </section>
     </MainLayout>

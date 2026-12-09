@@ -215,6 +215,8 @@ export const reportsApi = {
     api.get("/reports/export/csv/", { params, responseType: "blob" }),
   downloadUserJson: (params?: { date_range?: string; category?: string }) =>
     api.get("/reports/export/json/", { params, responseType: "blob" }),
+  downloadUserArchive: () =>
+    api.get("/reports/export/archive/", { responseType: "blob" }),
   downloadAdminCsv: (params?: { date_range?: string; category?: string }) =>
     api.get("/reports/admin/export/csv/", { params, responseType: "blob" }),
   downloadAdminErrorsCsv: () =>
