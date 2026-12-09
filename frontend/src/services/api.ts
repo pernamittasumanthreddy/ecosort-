@@ -2,6 +2,7 @@ import axios, { AxiosError, InternalAxiosRequestConfig } from "axios";
 import type {
   AdminAnalytics,
   AdminUserItem,
+  BatchClassificationResponse,
   ClassificationRecord,
   DashboardAnalytics,
   DisposalRecommendation,
@@ -170,6 +171,13 @@ export const classifyApi = {
       headers: { "Content-Type": "multipart/form-data" },
     });
   },
+  classifyBatch: (files: File[]) => {
+    const formData = new FormData();
+    files.forEach((f) => formData.append("images", f, f.name));
+    return api.post<BatchClassificationResponse>("/classify/batch/", formData, {
+      headers: { "Content-Type": "multipart/form-data" },
+    });
+  },
 };
 
 export const historyApi = {
@@ -182,6 +190,15 @@ export const historyApi = {
   }) => api.get<PaginatedResponse<ClassificationRecord>>("/history/", { params }),
 
   get: (id: number) => api.get<ClassificationRecord>(`/history/${id}/`),
+
+  submitFeedback: (
+    id: number,
+    payload: {
+      feedback_status: "unreviewed" | "accurate" | "incorrect";
+      user_corrected_label?: string;
+      notes?: string;
+    }
+  ) => api.patch<ClassificationRecord>(`/history/${id}/feedback/`, payload),
 
   remove: (id: number) => api.delete(`/history/${id}/`),
 };
@@ -196,6 +213,8 @@ export const analyticsApi = {
 export const reportsApi = {
   downloadUserCsv: (params?: { date_range?: string; category?: string }) =>
     api.get("/reports/export/csv/", { params, responseType: "blob" }),
+  downloadUserJson: (params?: { date_range?: string; category?: string }) =>
+    api.get("/reports/export/json/", { params, responseType: "blob" }),
   downloadAdminCsv: (params?: { date_range?: string; category?: string }) =>
     api.get("/reports/admin/export/csv/", { params, responseType: "blob" }),
 };
