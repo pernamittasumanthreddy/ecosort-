@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import csv
+import io
 import json
+import zipfile
 from datetime import timedelta
 
 from django.http import HttpResponse
@@ -126,6 +128,90 @@ class UserReportJSONView(APIView):
             content_type="application/json; charset=utf-8",
         )
         response["Content-Disposition"] = 'attachment; filename="ecosort-classification-report.json"'
+        return response
+
+
+class UserDataArchiveView(APIView):
+    """Export the authenticated user's profile and classification history as a ZIP archive."""
+
+    permission_classes = (permissions.IsAuthenticated,)
+
+    def get(self, request):
+        user = request.user
+        profile = getattr(user, "profile", None)
+        profile_payload = {
+            "username": user.username,
+            "email": user.email,
+            "first_name": user.first_name,
+            "last_name": user.last_name,
+            "date_joined": user.date_joined.isoformat(),
+            "role": profile.role if profile else "user",
+            "organization": profile.organization if profile else "",
+            "location": profile.location if profile else "",
+            "bio": profile.bio if profile else "",
+        }
+
+        qs = (
+            ClassificationRecord.objects.filter(user=user)
+            .select_related("predicted_category")
+            .order_by("-created_at")
+        )
+        records_json = []
+        csv_buf = io.StringIO()
+        writer = csv.writer(csv_buf)
+        writer.writerow(
+            [
+                "Record ID",
+                "Predicted Category",
+                "Confidence (%)",
+                "Processing Time (ms)",
+                "Capture Source",
+                "Feedback Status",
+                "Notes",
+                "Created At (UTC)",
+            ]
+        )
+        for rec in qs.iterator(chunk_size=500):
+            conf_pct = round(rec.confidence_score * 100.0, 2)
+            records_json.append(
+                {
+                    "id": rec.pk,
+                    "predicted_category": rec.predicted_label,
+                    "confidence_percentage": conf_pct,
+                    "top_predictions": rec.top_predictions,
+                    "processing_time_ms": rec.processing_time_ms,
+                    "capture_source": rec.capture_source,
+                    "feedback_status": rec.feedback_status,
+                    "user_corrected_label": rec.user_corrected_label,
+                    "notes": rec.notes,
+                    "model_version": rec.model_version_name,
+                    "created_at": rec.created_at.isoformat(),
+                }
+            )
+            writer.writerow(
+                [
+                    rec.pk,
+                    rec.predicted_label,
+                    conf_pct,
+                    rec.processing_time_ms,
+                    rec.capture_source,
+                    rec.feedback_status,
+                    rec.notes,
+                    rec.created_at.strftime("%Y-%m-%d %H:%M:%S"),
+                ]
+            )
+
+        zip_buf = io.BytesIO()
+        with zipfile.ZipFile(zip_buf, mode="w", compression=zipfile.ZIP_DEFLATED) as zf:
+            zf.writestr("profile.json", json.dumps(profile_payload, indent=2))
+            zf.writestr("classifications.json", json.dumps(records_json, indent=2))
+            zf.writestr("classifications.csv", csv_buf.getvalue())
+
+        zip_buf.seek(0)
+        response = HttpResponse(zip_buf.read(), content_type="application/zip")
+        response["Content-Disposition"] = (
+            f'attachment; filename="ecosort-data-{user.username}.zip"'
+        )
         return response
 
 
