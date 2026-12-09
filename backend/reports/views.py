@@ -1,0 +1,105 @@
+"""CSV export endpoints for user and administrator classification reports."""
+
+from __future__ import annotations
+
+import csv
+from datetime import timedelta
+
+from django.http import HttpResponse
+from django.utils import timezone
+from rest_framework import permissions
+from rest_framework.views import APIView
+
+from classification.models import ClassificationRecord
+from common.permissions import IsAdminRole
+from common.utils import log_admin_action
+
+
+def _filter_records(qs, request):
+    date_range = request.query_params.get("date_range")
+    now = timezone.now()
+    if date_range == "today":
+        qs = qs.filter(created_at__gte=now.replace(hour=0, minute=0, second=0, microsecond=0))
+    elif date_range == "7d":
+        qs = qs.filter(created_at__gte=now - timedelta(days=7))
+    elif date_range == "30d":
+        qs = qs.filter(created_at__gte=now - timedelta(days=30))
+
+    category = request.query_params.get("category")
+    if category and category.lower() != "all":
+        qs = qs.filter(predicted_category__slug__iexact=category) | qs.filter(
+            predicted_category__name__iexact=category
+        )
+    return qs
+
+
+def _build_csv_response(qs, filename: str, include_user: bool = False) -> HttpResponse:
+    response = HttpResponse(content_type="text/csv; charset=utf-8")
+    response["Content-Disposition"] = f'attachment; filename="{filename}"'
+
+    writer = csv.writer(response)
+    headers = [
+        "Record ID",
+        "Predicted Category",
+        "Confidence (%)",
+        "Processing Time (ms)",
+        "Capture Source",
+        "Model Version",
+        "Image Path",
+        "Created At (UTC)",
+    ]
+    if include_user:
+        headers.insert(1, "Username")
+        headers.insert(2, "User Email")
+    writer.writerow(headers)
+
+    for rec in qs.iterator(chunk_size=500):
+        row = [
+            rec.pk,
+            rec.predicted_label,
+            round(rec.confidence_score * 100.0, 2),
+            rec.processing_time_ms,
+            rec.capture_source,
+            rec.model_version_name,
+            rec.image.name if rec.image else "",
+            rec.created_at.strftime("%Y-%m-%d %H:%M:%S"),
+        ]
+        if include_user:
+            row.insert(1, rec.user.username if rec.user else "Guest")
+            row.insert(2, rec.user.email if rec.user else "")
+        writer.writerow(row)
+
+    return response
+
+
+class UserReportCSVView(APIView):
+    """Export authenticated user's own classification records as CSV."""
+
+    permission_classes = (permissions.IsAuthenticated,)
+
+    def get(self, request):
+        qs = ClassificationRecord.objects.filter(user=request.user).select_related(
+            "predicted_category"
+        ).order_by("-created_at")
+        qs = _filter_records(qs, request)
+        return _build_csv_response(qs, "ecosort-classification-report.csv", include_user=False)
+
+
+class AdminReportCSVView(APIView):
+    """Export all system classification records as CSV for authorized administrators."""
+
+    permission_classes = (IsAdminRole,)
+
+    def get(self, request):
+        qs = ClassificationRecord.objects.select_related(
+            "user", "predicted_category"
+        ).order_by("-created_at")
+        qs = _filter_records(qs, request)
+        log_admin_action(
+            request,
+            action="export_csv_report",
+            target_type="ClassificationRecord",
+            target_id="all",
+            details={"date_range": request.query_params.get("date_range", "all")},
+        )
+        return _build_csv_response(qs, "ecosort-admin-classifications.csv", include_user=True)
