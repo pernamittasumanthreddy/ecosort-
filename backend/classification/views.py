@@ -313,4 +313,12 @@ class AdminClassificationListView(generics.ListAPIView):
         cutoff = _date_cutoff(date_range)
         if cutoff is not None:
             qs = qs.filter(created_at__gte=cutoff)
+
+        feedback_param = self.request.query_params.get("feedback_status")
+        if feedback_param in {
+            ClassificationRecord.FEEDBACK_UNREVIEWED,
+            ClassificationRecord.FEEDBACK_ACCURATE,
+            ClassificationRecord.FEEDBACK_INCORRECT,
+        }:
+            qs = qs.filter(feedback_status=feedback_param)
         return qs
