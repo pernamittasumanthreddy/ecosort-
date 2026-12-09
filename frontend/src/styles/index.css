@@ -1,0 +1,33 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    font-family: "Inter", system-ui, -apple-system, sans-serif;
+    color: #1e2521;
+    background-color: #f7f6ef;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: "Manrope", "Inter", system-ui, sans-serif;
+    letter-spacing: -0.02em;
+  }
+}
+
+.font-numeric {
+  font-family: "Poppins", "Inter", sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle editorial frame for real photographs */
+.photo-frame {
+  position: relative;
+  overflow: hidden;
+  border-radius: 1rem;
+  border: 1px solid #e2dfd3;
+  background-color: #ece9dc;
+}
