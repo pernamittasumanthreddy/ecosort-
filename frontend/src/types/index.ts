@@ -65,9 +65,21 @@ export interface ClassificationRecord {
   processing_time_ms: number;
   model_version_name: string;
   capture_source: "upload" | "camera";
+  feedback_status?: "unreviewed" | "accurate" | "incorrect";
+  user_corrected_label?: string;
+  notes?: string;
   recommendation: DisposalRecommendation | null;
   created_at: string;
   saved_to_history?: boolean;
+}
+
+export interface BatchClassificationResponse {
+  total_submitted: number;
+  processed_count: number;
+  error_count: number;
+  category_summary: Record<string, number>;
+  results: (ClassificationRecord & { file_name?: string })[];
+  errors: { file_name: string; detail: string; code: string }[];
 }
 
 export interface CategoryDistributionItem {
