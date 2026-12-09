@@ -233,7 +233,13 @@ export const adminApi = {
   updateUser: (id: number, payload: { is_active?: boolean; role?: "user" | "admin" }) =>
     api.patch<AdminUserItem>(`/auth/admin/users/${id}/`, payload),
   deleteUser: (id: number) => api.delete(`/auth/admin/users/${id}/`),
-  classifications: (params?: { page?: number; search?: string; category?: string; date_range?: string }) =>
+  classifications: (params?: {
+    page?: number;
+    search?: string;
+    category?: string;
+    date_range?: string;
+    feedback_status?: string;
+  }) =>
     api.get<PaginatedResponse<ClassificationRecord>>("/admin/classifications/", { params }),
   updateRecommendation: (
     id: number,

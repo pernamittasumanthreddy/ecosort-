@@ -41,6 +41,7 @@ export const AdminPage: React.FC = () => {
   const [users, setUsers] = useState<AdminUserItem[]>([]);
   const [userSearch, setUserSearch] = useState("");
   const [records, setRecords] = useState<ClassificationRecord[]>([]);
+  const [feedbackFilter, setFeedbackFilter] = useState("all");
   const [recommendations, setRecommendations] = useState<DisposalRecommendation[]>([]);
   const [editingRec, setEditingRec] = useState<DisposalRecommendation | null>(null);
   const [recSummary, setRecSummary] = useState("");
@@ -55,7 +56,10 @@ export const AdminPage: React.FC = () => {
       const [aRes, uRes, cRes, rRes] = await Promise.all([
         adminApi.analytics(dateRange),
         adminApi.users({ search: userSearch || undefined }),
-        adminApi.classifications({ date_range: dateRange }),
+        adminApi.classifications({
+          date_range: dateRange,
+          feedback_status: feedbackFilter !== "all" ? feedbackFilter : undefined,
+        }),
         categoriesApi.recommendations(),
       ]);
       setAnalytics(aRes.data);
@@ -67,7 +71,7 @@ export const AdminPage: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  }, [dateRange, userSearch]);
+  }, [dateRange, userSearch, feedbackFilter]);
 
   useEffect(() => {
     loadData();
@@ -377,9 +381,22 @@ export const AdminPage: React.FC = () => {
             </div>
           ) : tab === "records" ? (
             <div className="rounded-2xl border border-borderwarm bg-white p-6">
-              <h2 className="font-display text-base font-bold text-deep">
-                Recent Classification Records (All Users)
-              </h2>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <h2 className="font-display text-base font-bold text-deep">
+                  Recent Classification Records (All Users)
+                </h2>
+                <select
+                  aria-label="Filter by feedback status"
+                  value={feedbackFilter}
+                  onChange={(e) => setFeedbackFilter(e.target.value)}
+                  className="rounded-xl border border-borderwarm bg-white px-3 py-1.5 text-xs font-medium outline-none focus:border-forest"
+                >
+                  <option value="all">All Feedback States</option>
+                  <option value="incorrect">Flagged Misclassifications</option>
+                  <option value="accurate">Confirmed Accurate</option>
+                  <option value="unreviewed">Unreviewed</option>
+                </select>
+              </div>
               <div className="mt-4 overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead>
@@ -388,6 +405,7 @@ export const AdminPage: React.FC = () => {
                       <th className="py-2.5 px-4">User</th>
                       <th className="py-2.5 px-4">Category</th>
                       <th className="py-2.5 px-4">Confidence</th>
+                      <th className="py-2.5 px-4">Feedback</th>
                       <th className="py-2.5 px-4">Source</th>
                       <th className="py-2.5 pl-4">Timestamp</th>
                     </tr>
@@ -400,6 +418,19 @@ export const AdminPage: React.FC = () => {
                         <td className="py-3 px-4 font-semibold text-deep">{r.predicted_label}</td>
                         <td className="py-3 px-4 font-numeric">
                           {r.confidence_percentage.toFixed(1)}%
+                        </td>
+                        <td className="py-3 px-4 capitalize">
+                          <span
+                            className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                              r.feedback_status === "incorrect"
+                                ? "bg-amber-100 text-amber-900"
+                                : r.feedback_status === "accurate"
+                                ? "bg-forest/10 text-forest"
+                                : "bg-sand text-muted"
+                            }`}
+                          >
+                            {r.feedback_status || "unreviewed"}
+                          </span>
                         </td>
                         <td className="py-3 px-4 capitalize">{r.capture_source}</td>
                         <td className="py-3 pl-4 text-muted">
