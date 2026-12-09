@@ -15,6 +15,15 @@ class ClassificationRecord(models.Model):
         (SOURCE_CAMERA, "Camera Capture"),
     ]
 
+    FEEDBACK_UNREVIEWED = "unreviewed"
+    FEEDBACK_ACCURATE = "accurate"
+    FEEDBACK_INCORRECT = "incorrect"
+    FEEDBACK_CHOICES = [
+        (FEEDBACK_UNREVIEWED, "Unreviewed"),
+        (FEEDBACK_ACCURATE, "Confirmed Accurate"),
+        (FEEDBACK_INCORRECT, "Flagged Misclassification"),
+    ]
+
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
@@ -45,6 +54,13 @@ class ClassificationRecord(models.Model):
         choices=SOURCE_CHOICES,
         default=SOURCE_UPLOAD,
     )
+    feedback_status = models.CharField(
+        max_length=20,
+        choices=FEEDBACK_CHOICES,
+        default=FEEDBACK_UNREVIEWED,
+    )
+    user_corrected_label = models.CharField(max_length=60, blank=True)
+    notes = models.CharField(max_length=300, blank=True)
     created_at = models.DateTimeField(auto_now_add=True, db_index=True)
 
     class Meta:
