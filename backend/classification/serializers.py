@@ -14,6 +14,17 @@ class ClassifyUploadSerializer(serializers.Serializer):
     )
 
 
+class ClassificationFeedbackSerializer(serializers.Serializer):
+    feedback_status = serializers.ChoiceField(
+        choices=ClassificationRecord.FEEDBACK_CHOICES,
+        required=True,
+    )
+    user_corrected_label = serializers.CharField(
+        required=False, allow_blank=True, max_length=60
+    )
+    notes = serializers.CharField(required=False, allow_blank=True, max_length=300)
+
+
 class ClassificationRecordSerializer(serializers.ModelSerializer):
     predicted_category = WasteCategorySerializer(read_only=True)
     recommendation = serializers.SerializerMethodField()
@@ -36,6 +47,9 @@ class ClassificationRecordSerializer(serializers.ModelSerializer):
             "processing_time_ms",
             "model_version_name",
             "capture_source",
+            "feedback_status",
+            "user_corrected_label",
+            "notes",
             "recommendation",
             "created_at",
         )
