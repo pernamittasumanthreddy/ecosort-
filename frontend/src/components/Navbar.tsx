@@ -122,6 +122,9 @@ export const Navbar: React.FC = () => {
           <button type="button" onClick={() => handleAnchor("#about")} className={navLinkClass()}>
             About Us
           </button>
+          <Link to="/guide" className={navLinkClass(isActive("/guide"))}>
+            Guide
+          </Link>
           <Link
             to="/classify"
             className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-semibold transition-all ${
@@ -278,6 +281,9 @@ export const Navbar: React.FC = () => {
               >
                 About Us
               </button>
+              <Link to="/guide" className="rounded-lg px-2 py-1.5 text-sm font-medium text-ink">
+                Segregation Guide
+              </Link>
               <Link
                 to="/classify"
                 className="mt-1 inline-flex items-center justify-center gap-2 rounded-xl bg-forest px-4 py-2.5 text-sm font-semibold text-white"

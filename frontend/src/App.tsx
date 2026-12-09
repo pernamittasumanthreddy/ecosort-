@@ -6,6 +6,7 @@ import { AuthProvider } from "./context/AuthContext";
 import { AdminPage } from "./pages/AdminPage";
 import { ClassifyPage } from "./pages/ClassifyPage";
 import { DashboardPage } from "./pages/DashboardPage";
+import { GuidePage } from "./pages/GuidePage";
 import { HistoryPage } from "./pages/HistoryPage";
 import { LandingPage } from "./pages/LandingPage";
 import { LegalPage } from "./pages/LegalPage";
@@ -21,6 +22,7 @@ const AnimatedRoutes: React.FC = () => {
       <Routes location={location} key={location.pathname}>
         <Route path="/" element={<LandingPage />} />
         <Route path="/classify" element={<ClassifyPage />} />
+        <Route path="/guide" element={<GuidePage />} />
         <Route path="/model-info" element={<ModelInfoPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
