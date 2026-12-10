@@ -1,0 +1,8 @@
+{
+  "title": "EcoSort Telemetry",
+  "panels": [
+    "Classifications/min",
+    "MobileNetV2 p95 ms",
+    "Feedback Accuracy"
+  ]
+}
