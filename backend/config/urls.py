@@ -3,14 +3,26 @@
 from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
+from django.db import connection
 from django.http import JsonResponse
 from django.urls import include, path
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 
 
 def health_check(_request):
-    """Lightweight health check endpoint."""
-    return JsonResponse({"status": "ok", "service": "ecosort-api"})
+    """Verify API readiness including database connectivity."""
+    db_ok = True
+    try:
+        connection.ensure_connection()
+    except Exception:  # noqa: BLE001
+        db_ok = False
+
+    payload = {
+        "status": "ok" if db_ok else "degraded",
+        "service": "ecosort-api",
+        "database": "connected" if db_ok else "unavailable",
+    }
+    return JsonResponse(payload, status=200 if db_ok else 503)
 
 
 urlpatterns = [
