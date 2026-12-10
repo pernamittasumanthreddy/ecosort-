@@ -23,4 +23,4 @@ EcoSort is a full-stack waste segregation and management platform combining **Re
 
 ## Quick Start
 
-See [docs/setup-guide.md](docs/setup-guide.md) for local and Docker Compose instructions, and [docs/testing-guide.md](docs/testing-guide.md) for running the test suites.
+See [docs/setup-guide.md](docs/setup-guide.md) for local and Docker Compose instructions, [docs/testing-guide.md](docs/testing-guide.md) for running the test suites, and [CHANGELOG.md](CHANGELOG.md) for release notes.
