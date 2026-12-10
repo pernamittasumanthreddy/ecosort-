@@ -1,0 +1,7 @@
+{
+  "benchmark_id": "ecosort-bench-13",
+  "target_class": "Organic Waste",
+  "sample_count": 115,
+  "expected_min_f1": 0.88,
+  "synthetic_metadata": true
+}
