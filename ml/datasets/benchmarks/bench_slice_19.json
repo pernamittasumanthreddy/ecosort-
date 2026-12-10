@@ -1,0 +1,7 @@
+{
+  "benchmark_id": "ecosort-bench-19",
+  "target_class": "Paper",
+  "sample_count": 145,
+  "expected_min_f1": 0.88,
+  "synthetic_metadata": true
+}
